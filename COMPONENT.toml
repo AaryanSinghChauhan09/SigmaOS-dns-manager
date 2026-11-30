@@ -1,0 +1,9 @@
+[component]
+name = "dns-manager"
+description = "DNS resolver configuration and caching"
+version = "0.1.0"
+license = "GPL-3.0-or-later"
+category = "network"
+provides = ["dns-config", "dns-cache"]
+depends = []
+entrypoint = "sigmaos-dns-manager"
