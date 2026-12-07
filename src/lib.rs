@@ -125,7 +125,9 @@ pub struct CacheEntry {
 impl CacheEntry {
     /// Returns true if the entry is expired.
     pub fn is_expired(&self) -> bool {
-        let age = Utc::now().signed_duration_since(self.cached_at).num_seconds() as u64;
+        let age = Utc::now()
+            .signed_duration_since(self.cached_at)
+            .num_seconds() as u64;
         age >= self.ttl_secs
     }
 }
@@ -204,7 +206,13 @@ impl DnsConfig {
     }
 
     /// Caches a response if caching is enabled and under capacity.
-    pub fn cache_response(&mut self, name: &str, record_type: &str, data: Vec<String>, ttl_secs: u64) {
+    pub fn cache_response(
+        &mut self,
+        name: &str,
+        record_type: &str,
+        data: Vec<String>,
+        ttl_secs: u64,
+    ) {
         if !self.cache_enabled {
             return;
         }
@@ -309,7 +317,10 @@ impl DnsManager {
         if let Some(parent) = self.state_path.parent() {
             fs::create_dir_all(parent)?;
         }
-        fs::write(&self.state_path, serde_json::to_string_pretty(&self.config)?)?;
+        fs::write(
+            &self.state_path,
+            serde_json::to_string_pretty(&self.config)?,
+        )?;
         Ok(())
     }
 

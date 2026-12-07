@@ -40,9 +40,17 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     match args[1].as_str() {
         "servers" => {
             for s in mgr.list_servers() {
-                println!("{} [{}] pri={} enabled={} dnssec={} queries={} fails={} latency={:?}",
-                    s.address, s.transport.as_str(), s.priority, s.enabled,
-                    s.dnssec, s.query_count, s.failure_count, s.avg_latency_ms);
+                println!(
+                    "{} [{}] pri={} enabled={} dnssec={} queries={} fails={} latency={:?}",
+                    s.address,
+                    s.transport.as_str(),
+                    s.priority,
+                    s.enabled,
+                    s.dnssec,
+                    s.query_count,
+                    s.failure_count,
+                    s.avg_latency_ms
+                );
             }
         }
         "add-server" => {
