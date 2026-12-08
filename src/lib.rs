@@ -340,13 +340,123 @@ impl DnsManager {
         self.config.servers.iter().collect()
     }
 
-    /// Resolves a name through cache then (simulated) upstream.
-    /// Returns cached data or records a miss.
+    /// Resolves a name through cache then real upstream servers.
+    /// Returns cached or freshly queried data; `None` on total failure.
     pub fn resolve(&mut self, name: &str, record_type: &str) -> Option<Vec<String>> {
         if let Some(entry) = self.config.lookup_cache(name, record_type) {
             return Some(entry.data);
         }
+        let servers: Vec<String> = self
+            .config
+            .active_servers()
+            .iter()
+            .map(|s| s.address.clone())
+            .collect();
+        for addr in servers {
+            match query_upstream(&addr, name, record_type) {
+                Some((data, ttl_secs, latency_ms)) => {
+                    if let Some(s) = self.config.get_server_mut(&addr) {
+                        s.record_success(latency_ms);
+                    }
+                    self.config
+                        .cache_response(name, record_type, data.clone(), ttl_secs);
+                    return Some(data);
+                }
+                None => {
+                    if let Some(s) = self.config.get_server_mut(&addr) {
+                        s.record_failure();
+                    }
+                }
+            }
+        }
         None
+    }
+}
+
+/// TTL used when the resolver cannot report one (getent path).
+const FALLBACK_TTL_SECS: u64 = 300;
+
+/// Queries one upstream server for `name`/`record_type`.
+/// Returns `(answer data, ttl_secs, latency_ms)` on success.
+fn query_upstream(server: &str, name: &str, record_type: &str) -> Option<(Vec<String>, u64, u64)> {
+    let start = std::time::Instant::now();
+    let latency = || start.elapsed().as_millis() as u64;
+    match query_dig(server, name, record_type) {
+        Ok(Some((data, ttl))) => Some((data, ttl, latency())),
+        // dig absent → fall back to the system resolver via getent.
+        Err(_) => query_getent(name, record_type).map(|data| (data, FALLBACK_TTL_SECS, latency())),
+        // dig ran and failed → this server cannot answer.
+        Ok(None) => None,
+    }
+}
+
+/// `dig +noall +answer @server name TYPE` — parses real TTLs and rdata.
+/// `Err` means dig could not be executed; `Ok(None)` means it ran and
+/// produced no usable answer. Returns `(answer data, min ttl)`.
+fn query_dig(
+    server: &str,
+    name: &str,
+    record_type: &str,
+) -> Result<Option<(Vec<String>, u64)>, std::io::Error> {
+    let out = std::process::Command::new("dig")
+        .args([
+            "+time=2",
+            "+tries=1",
+            "+noall",
+            "+answer",
+            &format!("@{server}"),
+            name,
+            &record_type.to_uppercase(),
+        ])
+        .output()?;
+    if !out.status.success() {
+        return Ok(None);
+    }
+    let text = String::from_utf8_lossy(&out.stdout);
+    let mut data = Vec::new();
+    let mut ttl = FALLBACK_TTL_SECS;
+    for line in text.lines() {
+        let line = line.trim();
+        if line.is_empty() || line.starts_with(';') {
+            continue;
+        }
+        // "name. 300 IN A 192.0.2.1" — fields: name ttl class type rdata...
+        let fields: Vec<&str> = line.split_whitespace().collect();
+        if fields.len() >= 5 {
+            if let Ok(t) = fields[1].parse::<u64>() {
+                ttl = ttl.min(t.max(1));
+            }
+            data.push(fields[4..].join(" "));
+        }
+    }
+    if data.is_empty() {
+        return Ok(None);
+    }
+    Ok(Some((data, ttl)))
+}
+
+/// `getent ahostsv4/ahostsv6` fallback for A/AAAA when dig is absent.
+fn query_getent(name: &str, record_type: &str) -> Option<Vec<String>> {
+    let family = match record_type.to_uppercase().as_str() {
+        "A" => "ahostsv4",
+        "AAAA" => "ahostsv6",
+        _ => return None,
+    };
+    let out = std::process::Command::new("getent")
+        .args([family, name])
+        .output()
+        .ok()?;
+    if !out.status.success() {
+        return None;
+    }
+    let data: Vec<String> = String::from_utf8_lossy(&out.stdout)
+        .lines()
+        .filter_map(|l| l.split_whitespace().next().map(str::to_string))
+        .collect();
+    if data.is_empty() {
+        None
+    } else {
+        Some(data)
     }
 }
 

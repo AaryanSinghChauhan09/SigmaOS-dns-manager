@@ -26,7 +26,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         eprintln!("  servers                List upstream servers");
         eprintln!("  add-server <addr> <plain|dot|doh|doq>  Add server");
         eprintln!("  remove-server <addr>   Remove server");
-        eprintln!("  resolve <name> <type>  Lookup in cache");
+        eprintln!("  resolve <name> <type>  Resolve via cache then upstream");
         eprintln!("  cache <name> <type> <ttl> <data...>  Insert cache entry");
         eprintln!("  flush                   Flush cache");
         eprintln!("  search-domain <domain>  Add search domain");
@@ -88,7 +88,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                     }
                 }
                 None => {
-                    println!("(cache miss)");
+                    println!("(no answer)");
                 }
             }
         }
