@@ -1,6 +1,6 @@
 ---
 name: sigmaos-dns-manager-maintenance
-description: Maintain SigmaOS-dns-manager (system): DNS resolver configuration and caching
+description: "Maintain SigmaOS-dns-manager (system): DNS resolver configuration and caching"
 ---
 
 # SigmaOS-dns-manager Maintenance & Parity Skill
