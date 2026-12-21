@@ -3,7 +3,7 @@ name = "sigmaos_dns_manager"
 version = "0.1.0"
 edition = "2021"
 license = "GPL-3.0-or-later"
-description = "SigmaOS component: DNS configuration and caching"
+description = "DNS resolver configuration and caching"
 
 [lib]
 name = "sigmaos_dns_manager"
