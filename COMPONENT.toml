@@ -7,3 +7,6 @@ category = "network"
 provides = ["dns-config", "dns-cache"]
 depends = []
 entrypoint = "sigmaos-dns-manager"
+
+[maturity]
+status = "implemented"
