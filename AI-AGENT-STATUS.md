@@ -8,10 +8,10 @@ state. Regenerate rather than hand-editing; per-repo truth lives in
 
 - **Component:** SigmaOS-dns-manager
 - **Description:** DNS resolver configuration and caching
-- **Implementation:** Rust — 2 source file(s), ~717 LOC + 1 shell script(s), ~77 LOC
+- **Implementation:** Rust — 2 source file(s), ~717 LOC + 1 shell script(s), ~78 LOC
 - **Language:** rust · **Maturity:** implemented
 - **Tests:** no `tests/` dir · **CI workflows:** 2
-- **Last commit:** docs: fix See Also links to match link targets and add descriptions (2026-12-22)
+- **Last commit:** fix: define root before repo_of so check resolves deps under set -u (2026-12-22)
 - **Working tree:** clean
 
 ## Connection status
