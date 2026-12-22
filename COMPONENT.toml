@@ -8,5 +8,9 @@ provides = ["dns-config", "dns-cache"]
 depends = []
 entrypoint = "sigmaos-dns-manager"
 
+[contract]
+provides = ["sigmaos-dns-manager"]
+depends_on = []
+
 [maturity]
 status = "implemented"

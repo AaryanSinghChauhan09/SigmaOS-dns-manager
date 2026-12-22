@@ -6,7 +6,7 @@ DNS resolver configuration and caching
 
 SigmaOS-dns-manager is a SigmaOS component. **Category:** network
 
-**Provides:** (none declared)
+**Provides:** `sigmaos-dns-manager`
 
 **Depends on:** (none)
 
