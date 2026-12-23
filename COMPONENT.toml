@@ -2,15 +2,15 @@
 name = "SigmaOS-dns-manager"
 description = "DNS resolver configuration and caching"
 version = "0.1.0"
+language = "rust"
 license = "GPL-3.0-or-later"
 category = "network"
-provides = ["dns-config", "dns-cache"]
-depends = []
 entrypoint = "sigmaos-dns-manager"
 
 [contract]
-provides = ["sigmaos-dns-manager"]
+provides = ["sigmaos-dns-manager", "dns-config", "dns-cache"]
 depends_on = []
 
 [maturity]
 status = "Implemented"
+test_evidence = "component-ci workflow runs fmt/clippy/build/test"
