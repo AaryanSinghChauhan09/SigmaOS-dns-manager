@@ -1,5 +1,5 @@
 [component]
-name = "dns-manager"
+name = "SigmaOS-dns-manager"
 description = "DNS resolver configuration and caching"
 version = "0.1.0"
 license = "GPL-3.0-or-later"
